@@ -12,6 +12,7 @@ export interface Point {
 
 export type PlayerPositions = Record<string, Point>;
 export type SkillSelectionMap = Record<string, string[]>;
+export type FocusPanelVisibility = Record<string, boolean>;
 
 export interface OverlayVisibilitySettings {
   showParty: boolean;
@@ -50,6 +51,15 @@ export interface OverlaySettings {
   recentSkillsLayoutDirection: RecentSkillsLayoutDirection;
   recentSkillsGrowthDirection: RecentSkillsGrowthDirection;
   recentSkillsTrackCount: number;
+  focusSelectedSkillsByClass: SkillSelectionMap;
+  focusPanelPositions: PlayerPositions;
+  focusPanelVisibility: FocusPanelVisibility;
+  focusCardScale: number;
+  focusIconsPerRow: number;
+  focusPanelOpacity: number;
+  focusShowRelics: boolean;
+  focusShowBackground: boolean;
+  focusShowName: boolean;
 }
 
 export interface LogSourceInfo {
@@ -448,6 +458,8 @@ export interface RendererConstantsApi {
   DEFAULT_RECENT_SKILLS_LAYOUT_DIRECTION: RecentSkillsLayoutDirection;
   DEFAULT_RECENT_SKILLS_GROWTH_DIRECTION: RecentSkillsGrowthDirection;
   DEFAULT_RECENT_SKILLS_TRACK_COUNT: number;
+  DEFAULT_FOCUS_PANEL_VISIBILITY: FocusPanelVisibility;
+  FOCUS_ROLE_SLOTS: string[];
   DEFAULT_OVERLAY_SETTINGS: OverlaySettings;
 }
 
@@ -599,6 +611,7 @@ export interface OverlaySettingsController {
   normalizeRecentSkillsLayoutDirection(value: unknown): RecentSkillsLayoutDirection;
   normalizeRecentSkillsTrackCount(value: unknown): number;
   normalizeSkillSelections(value: unknown): SkillSelectionMap;
+  normalizeFocusPanelVisibility(value: unknown): FocusPanelVisibility;
   normalizeHotkeys(value: unknown): OverlayHotkeys;
   normalizeVisibilitySettings(value: unknown): OverlayVisibilitySettings;
   loadAutoHideWithGameWindow(): boolean;
@@ -616,6 +629,15 @@ export interface OverlaySettingsController {
   loadRecentSkillsPanelPosition(): Point;
   loadRecentSkillsTrackCount(): number;
   loadSkillSelections(): SkillSelectionMap;
+  loadFocusSkillSelections(): SkillSelectionMap;
+  loadFocusPanelPositions(): PlayerPositions;
+  loadFocusPanelVisibility(): FocusPanelVisibility;
+  loadFocusCardScale(): number;
+  loadFocusIconsPerRow(): number;
+  loadFocusPanelOpacity(): number;
+  loadFocusShowRelics(): boolean;
+  loadFocusShowBackground(): boolean;
+  loadFocusShowName(): boolean;
   loadVisibilitySettings(): OverlayVisibilitySettings;
   saveAutoHideWithGameWindow(enabled: boolean): void;
   saveCardScale(cardScale: number): void;
@@ -632,6 +654,15 @@ export interface OverlaySettingsController {
   saveRecentSkillsPanelPosition(position: Point): void;
   saveRecentSkillsTrackCount(trackCount: number): void;
   saveSkillSelections(selectedSkillsByClass: SkillSelectionMap): void;
+  saveFocusSkillSelections(focusSelectedSkillsByClass: SkillSelectionMap): void;
+  saveFocusPanelPositions(focusPanelPositions: PlayerPositions): void;
+  saveFocusPanelVisibility(focusPanelVisibility: FocusPanelVisibility): void;
+  saveFocusCardScale(focusCardScale: number): void;
+  saveFocusIconsPerRow(focusIconsPerRow: number): void;
+  saveFocusPanelOpacity(focusPanelOpacity: number): void;
+  saveFocusShowRelics(focusShowRelics: boolean): void;
+  saveFocusShowBackground(focusShowBackground: boolean): void;
+  saveFocusShowName(focusShowName: boolean): void;
   saveVisibilitySettings(visibilitySettings: OverlayVisibilitySettings): void;
 }
 
@@ -705,6 +736,59 @@ export interface PlayerCardRendererDeps {
 
 export interface RendererPlayerCardsApi {
   createPlayerCardRenderer(deps: PlayerCardRendererDeps): PlayerCardRenderer;
+}
+
+export interface UpdateCardBodyOpts {
+  selectionMap: SkillSelectionMap;
+  skillCatalog: SkillCatalog;
+  cardScale: number;
+  iconsPerRow: number;
+  nowMs: number;
+  formatNumber(value: unknown): string;
+  t(key: string): string;
+  applyCardLayout(el: HTMLElement, scale: number, count?: number, perRow?: number): void;
+  getScaledMetrics(scale: number): { iconSize: number; iconGap: number };
+  includeRelics?: boolean;
+}
+
+export interface RendererCardContentApi {
+  TANK_CLASS_IDS: Set<number>;
+  HEALER_CLASS_IDS: Set<number>;
+  getRolePriority(player: PlayerState): number;
+  getRoleBaseKey(player: PlayerState): 'tank' | 'healer' | 'dps';
+  getEffectiveNowMs(latestData: FinalizedState | null): number;
+  tickRelicCooldowns(player: PlayerState, nowMs: number): void;
+  updateCardBody(hostEl: HTMLElement, player: PlayerState, opts: UpdateCardBodyOpts): void;
+}
+
+export interface FocusPanelRenderer {
+  renderPanels(players?: FinalizedState['players']): void;
+  tickCooldowns(): void;
+  clear(): void;
+}
+
+export interface FocusPanelRendererDeps {
+  formatNumber(value: unknown): string;
+  getFocusCardScale(): number;
+  getFocusIconsPerRow(): number;
+  getFocusPanelOpacity(): number;
+  getFocusPanelVisibility(): FocusPanelVisibility;
+  getFocusSelectedSkillsByClass(): SkillSelectionMap;
+  getFocusShowBackground(): boolean;
+  getFocusShowName(): boolean;
+  getFocusShowRelics(): boolean;
+  getLatestData(): FinalizedState | null;
+  getOverlayLocked(): boolean;
+  getPartySlotIndex(player: PlayerState, index?: number): number;
+  getSkillCatalog(): SkillCatalog;
+  loadFocusPanelPositions(): PlayerPositions;
+  playersContainer: HTMLElement;
+  saveFocusPanelPosition(slotKey: string, position: Point): void;
+  t(key: string): string;
+}
+
+export interface RendererFocusPanelsApi {
+  createFocusPanelRenderer(deps: FocusPanelRendererDeps): FocusPanelRenderer;
 }
 
 export interface RenderSkillsModalArgs {

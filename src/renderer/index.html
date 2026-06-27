@@ -63,6 +63,75 @@
             </div>
           </section>
 
+          <section class="settings-group" id="heroPanelsSettingsGroup">
+            <div class="settings-group-title" id="heroPanelsTitle">Hero panels</div>
+            <div class="settings-row settings-row-inline settings-toggle-list">
+              <label class="settings-toggle interactive" for="focusTankToggle">
+                <input id="focusTankToggle" type="checkbox" />
+                <span id="focusTankToggleLabel">Tank</span>
+              </label>
+              <label class="settings-toggle interactive" for="focusHealerToggle">
+                <input id="focusHealerToggle" type="checkbox" />
+                <span id="focusHealerToggleLabel">Healer</span>
+              </label>
+              <label class="settings-toggle interactive" for="focusDps1Toggle">
+                <input id="focusDps1Toggle" type="checkbox" />
+                <span id="focusDps1ToggleLabel">DPS 1</span>
+              </label>
+              <label class="settings-toggle interactive" for="focusDps2Toggle">
+                <input id="focusDps2Toggle" type="checkbox" />
+                <span id="focusDps2ToggleLabel">DPS 2</span>
+              </label>
+              <label class="settings-toggle interactive" for="focusDps3Toggle">
+                <input id="focusDps3Toggle" type="checkbox" />
+                <span id="focusDps3ToggleLabel">DPS 3</span>
+              </label>
+            </div>
+
+            <div class="settings-row settings-row-inline settings-toggle-list">
+              <label class="settings-toggle interactive" for="focusShowRelicsToggle">
+                <input id="focusShowRelicsToggle" type="checkbox" checked />
+                <span id="focusShowRelicsToggleLabel">Show relics</span>
+              </label>
+              <label class="settings-toggle interactive" for="focusShowBackgroundToggle">
+                <input id="focusShowBackgroundToggle" type="checkbox" checked />
+                <span id="focusShowBackgroundToggleLabel">Show panel background</span>
+              </label>
+              <label class="settings-toggle interactive" for="focusShowNameToggle">
+                <input id="focusShowNameToggle" type="checkbox" />
+                <span id="focusShowNameToggleLabel">Show hero name</span>
+              </label>
+            </div>
+
+            <div class="settings-table">
+              <div id="focusCardSizeLabel" class="settings-table-label">Card size</div>
+              <div class="settings-table-control">
+                <div class="size-controls interactive" id="focusCardSizeControls" title="Card size">
+                  <button id="focusCardSizeDownBtn" type="button">-</button>
+                  <span id="focusCardSizeValue">100%</span>
+                  <button id="focusCardSizeUpBtn" type="button">+</button>
+                </div>
+              </div>
+
+              <div id="focusIconsPerRowLabel" class="settings-table-label">Spells per row</div>
+              <div class="settings-table-control">
+                <div class="size-controls interactive" id="focusIconsPerRowControls" title="Spells per row">
+                  <button id="focusIconsPerRowDownBtn" type="button">-</button>
+                  <span id="focusIconsPerRowValue">3</span>
+                  <button id="focusIconsPerRowUpBtn" type="button">+</button>
+                </div>
+              </div>
+
+              <div id="focusPanelOpacityLabel" class="settings-table-label">Panel opacity</div>
+              <div class="settings-table-control">
+                <label class="slider-control interactive" id="focusPanelOpacityControls" for="focusPanelOpacitySlider">
+                  <input id="focusPanelOpacitySlider" type="range" min="20" max="100" step="1" value="88" />
+                  <span id="focusPanelOpacityValue">88%</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
           <section class="settings-group" id="recentSkillsSettingsGroup">
             <div class="settings-group-title" id="recentSkillsGroupTitle">Recent skills</div>
             <div class="settings-table">
@@ -201,6 +270,10 @@
             <div id="skillsModalTitle" class="modal-title">Tracked class skills</div>
             <div id="skillsModalSubtitle" class="modal-subtitle">Choose one or more abilities for each class</div>
           </div>
+          <div class="skills-mode-switch interactive">
+            <button id="skillsModeGroupBtn" class="active" type="button">Group</button>
+            <button id="skillsModeFocusBtn" type="button">Focus</button>
+          </div>
           <button id="closeSkillsModalBtn" class="danger-btn">×</button>
         </div>
         <div class="modal-body">
@@ -216,7 +289,9 @@
   <script src="../../dist/renderer/modules/panels.js"></script>
   <script src="../../dist/renderer/modules/settings-store.js"></script>
   <script src="../../dist/renderer/modules/layout.js"></script>
+  <script src="../../dist/renderer/modules/card-content.js"></script>
   <script src="../../dist/renderer/modules/player-cards.js"></script>
+  <script src="../../dist/renderer/modules/focus-panels.js"></script>
   <script src="../../dist/renderer/modules/skills-modal.js"></script>
   <script src="../../dist/renderer/index.js"></script>
 </body>

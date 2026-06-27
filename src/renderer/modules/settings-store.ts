@@ -104,8 +104,21 @@
     return normalized;
   }
 
+  function normalizeFocusPanelVisibility(value: unknown): FocusPanelVisibility {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+    const normalized: FocusPanelVisibility = {};
+    Object.entries(value).forEach(([key, enabled]) => {
+      if (typeof enabled === 'boolean') normalized[String(key)] = enabled;
+    });
+    return normalized;
+  }
+
   function normalizeAutoHideWithGameWindow(value: unknown): boolean {
     return typeof value === 'boolean' ? value : DEFAULT_AUTO_HIDE_WITH_GAME_WINDOW;
+  }
+
+  function normalizeBooleanWithDefault(value: unknown, fallback: boolean): boolean {
+    return typeof value === 'boolean' ? value : fallback;
   }
 
   function normalizeCardScaleValue(value: unknown): number {
@@ -185,6 +198,15 @@
       recentSkillsGrowthDirection: normalizeRecentSkillsGrowthDirection(source.recentSkillsGrowthDirection),
       recentSkillsTrackCount: normalizeRecentSkillsTrackCount(source.recentSkillsTrackCount),
       hotkeys: normalizeHotkeys(source.hotkeys),
+      focusSelectedSkillsByClass: normalizeSkillSelections(source.focusSelectedSkillsByClass),
+      focusPanelPositions: normalizePlayerPositions(source.focusPanelPositions),
+      focusPanelVisibility: normalizeFocusPanelVisibility(source.focusPanelVisibility),
+      focusCardScale: normalizeCardScaleValue(source.focusCardScale),
+      focusIconsPerRow: normalizeIconsPerRow(source.focusIconsPerRow),
+      focusPanelOpacity: normalizePanelOpacity(source.focusPanelOpacity),
+      focusShowRelics: normalizeBooleanWithDefault(source.focusShowRelics, true),
+      focusShowBackground: normalizeBooleanWithDefault(source.focusShowBackground, true),
+      focusShowName: normalizeBooleanWithDefault(source.focusShowName, false),
     };
   }
 
@@ -204,6 +226,9 @@
       },
       playerPositions: partial.playerPositions === undefined ? base.playerPositions : partial.playerPositions,
       selectedSkillsByClass: partial.selectedSkillsByClass === undefined ? base.selectedSkillsByClass : partial.selectedSkillsByClass,
+      focusSelectedSkillsByClass: partial.focusSelectedSkillsByClass === undefined ? base.focusSelectedSkillsByClass : partial.focusSelectedSkillsByClass,
+      focusPanelPositions: partial.focusPanelPositions === undefined ? base.focusPanelPositions : partial.focusPanelPositions,
+      focusPanelVisibility: partial.focusPanelVisibility === undefined ? base.focusPanelVisibility : partial.focusPanelVisibility,
     });
   }
 
@@ -250,6 +275,7 @@
       normalizeRecentSkillsLayoutDirection,
       normalizeRecentSkillsTrackCount,
       normalizeSkillSelections,
+      normalizeFocusPanelVisibility,
       normalizeVisibilitySettings,
       loadAutoHideWithGameWindow() {
         return normalizeAutoHideWithGameWindow(getOverlaySettings().autoHideWithGameWindow);
@@ -299,6 +325,33 @@
       },
       loadSkillSelections() {
         return normalizeSkillSelections(getOverlaySettings().selectedSkillsByClass);
+      },
+      loadFocusSkillSelections() {
+        return normalizeSkillSelections(getOverlaySettings().focusSelectedSkillsByClass);
+      },
+      loadFocusPanelPositions() {
+        return normalizePlayerPositions(getOverlaySettings().focusPanelPositions);
+      },
+      loadFocusPanelVisibility() {
+        return normalizeFocusPanelVisibility(getOverlaySettings().focusPanelVisibility);
+      },
+      loadFocusCardScale() {
+        return normalizeCardScaleValue(getOverlaySettings().focusCardScale);
+      },
+      loadFocusIconsPerRow() {
+        return normalizeIconsPerRow(getOverlaySettings().focusIconsPerRow);
+      },
+      loadFocusPanelOpacity() {
+        return normalizePanelOpacity(getOverlaySettings().focusPanelOpacity);
+      },
+      loadFocusShowRelics() {
+        return normalizeBooleanWithDefault(getOverlaySettings().focusShowRelics, true);
+      },
+      loadFocusShowBackground() {
+        return normalizeBooleanWithDefault(getOverlaySettings().focusShowBackground, true);
+      },
+      loadFocusShowName() {
+        return normalizeBooleanWithDefault(getOverlaySettings().focusShowName, false);
       },
       loadVisibilitySettings() {
         return normalizeVisibilitySettings(getOverlaySettings().visibilitySettings);
@@ -357,6 +410,33 @@
       },
       saveSkillSelections(selectedSkillsByClass: SkillSelectionMap) {
         saveOverlaySettingsPatch({ selectedSkillsByClass: normalizeSkillSelections(selectedSkillsByClass) });
+      },
+      saveFocusSkillSelections(focusSelectedSkillsByClass: SkillSelectionMap) {
+        saveOverlaySettingsPatch({ focusSelectedSkillsByClass: normalizeSkillSelections(focusSelectedSkillsByClass) });
+      },
+      saveFocusPanelPositions(focusPanelPositions: PlayerPositions) {
+        saveOverlaySettingsPatch({ focusPanelPositions: normalizePlayerPositions(focusPanelPositions) });
+      },
+      saveFocusPanelVisibility(focusPanelVisibility: FocusPanelVisibility) {
+        saveOverlaySettingsPatch({ focusPanelVisibility: normalizeFocusPanelVisibility(focusPanelVisibility) });
+      },
+      saveFocusCardScale(focusCardScale: number) {
+        saveOverlaySettingsPatch({ focusCardScale: normalizeCardScaleValue(focusCardScale) });
+      },
+      saveFocusIconsPerRow(focusIconsPerRow: number) {
+        saveOverlaySettingsPatch({ focusIconsPerRow: normalizeIconsPerRow(focusIconsPerRow) });
+      },
+      saveFocusPanelOpacity(focusPanelOpacity: number) {
+        saveOverlaySettingsPatch({ focusPanelOpacity: normalizePanelOpacity(focusPanelOpacity) });
+      },
+      saveFocusShowRelics(focusShowRelics: boolean) {
+        saveOverlaySettingsPatch({ focusShowRelics: normalizeBooleanWithDefault(focusShowRelics, true) });
+      },
+      saveFocusShowBackground(focusShowBackground: boolean) {
+        saveOverlaySettingsPatch({ focusShowBackground: normalizeBooleanWithDefault(focusShowBackground, true) });
+      },
+      saveFocusShowName(focusShowName: boolean) {
+        saveOverlaySettingsPatch({ focusShowName: normalizeBooleanWithDefault(focusShowName, false) });
       },
       saveVisibilitySettings(visibilitySettings: OverlayVisibilitySettings) {
         saveOverlaySettingsPatch({ visibilitySettings: normalizeVisibilitySettings(visibilitySettings) });

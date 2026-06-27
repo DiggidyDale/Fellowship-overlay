@@ -36,6 +36,8 @@
   const DEFAULT_RECENT_SKILLS_GROWTH_DIRECTION: 'left' | 'right' | 'up' | 'down' = 'right';
   const DEFAULT_RECENT_SKILLS_TRACK_COUNT = 3;
   const DEFAULT_AUTO_HIDE_WITH_GAME_WINDOW = false;
+  const DEFAULT_FOCUS_PANEL_VISIBILITY: FocusPanelVisibility = {};
+  const FOCUS_ROLE_SLOTS: string[] = ['tank1', 'healer1', 'dps1', 'dps2', 'dps3'];
   const DEFAULT_OVERLAY_SETTINGS: OverlaySettings = {
     autoHideWithGameWindow: DEFAULT_AUTO_HIDE_WITH_GAME_WINDOW,
     playerPositions: {},
@@ -55,6 +57,15 @@
     recentSkillsLayoutDirection: DEFAULT_RECENT_SKILLS_LAYOUT_DIRECTION,
     recentSkillsGrowthDirection: DEFAULT_RECENT_SKILLS_GROWTH_DIRECTION,
     recentSkillsTrackCount: DEFAULT_RECENT_SKILLS_TRACK_COUNT,
+    focusSelectedSkillsByClass: {},
+    focusPanelPositions: {},
+    focusPanelVisibility: { ...DEFAULT_FOCUS_PANEL_VISIBILITY },
+    focusCardScale: DEFAULT_CARD_SCALE,
+    focusIconsPerRow: DEFAULT_ICONS_PER_ROW,
+    focusPanelOpacity: DEFAULT_PANEL_OPACITY,
+    focusShowRelics: true,
+    focusShowBackground: true,
+    focusShowName: false,
   };
 
   window.OverlayRendererConstants = {
@@ -85,6 +96,8 @@
     DEFAULT_RECENT_SKILLS_LAYOUT_DIRECTION,
     DEFAULT_RECENT_SKILLS_PANEL_POSITION,
     DEFAULT_RECENT_SKILLS_TRACK_COUNT,
+    DEFAULT_FOCUS_PANEL_VISIBILITY,
+    FOCUS_ROLE_SLOTS,
     DEFAULT_VISIBILITY_SETTINGS,
     PULL_PANEL_POSITION_KEY,
     RECENT_SKILLS_PANEL_POSITION_KEY,

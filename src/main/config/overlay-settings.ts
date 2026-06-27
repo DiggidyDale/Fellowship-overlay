@@ -159,6 +159,19 @@ function normalizeSkillSelections(value: unknown): SkillSelectionMap {
   return normalized;
 }
 
+function normalizeFocusPanelVisibility(value: unknown): Record<string, boolean> {
+  const source = asRecord(value);
+  const out: Record<string, boolean> = {};
+  Object.entries(source).forEach(([key, enabled]) => {
+    if (typeof enabled === 'boolean') out[String(key)] = enabled;
+  });
+  return out;
+}
+
+function normalizeBooleanWithDefault(value: unknown, fallback: boolean): boolean {
+  return typeof value === 'boolean' ? value : fallback;
+}
+
 function normalizeCardScale(value: unknown): number {
   const normalized = Number(value);
   if (!Number.isFinite(normalized)) return DEFAULT_CARD_SCALE;
@@ -260,6 +273,15 @@ function normalizeSettings(value: unknown): NormalizedOverlaySettings {
     recentSkillsTrackCount: normalizeRecentSkillsTrackCount(source.recentSkillsTrackCount),
     autoHideWithGameWindow: normalizeAutoHideWithGameWindow(source.autoHideWithGameWindow),
     hotkeys: normalizeHotkeys(source.hotkeys),
+    focusSelectedSkillsByClass: normalizeSkillSelections(source.focusSelectedSkillsByClass),
+    focusPanelPositions: normalizePlayerPositions(source.focusPanelPositions),
+    focusPanelVisibility: normalizeFocusPanelVisibility(source.focusPanelVisibility),
+    focusCardScale: normalizeCardScale(source.focusCardScale),
+    focusIconsPerRow: normalizeIconsPerRow(source.focusIconsPerRow),
+    focusPanelOpacity: normalizePanelOpacity(source.focusPanelOpacity),
+    focusShowRelics: normalizeBooleanWithDefault(source.focusShowRelics, true),
+    focusShowBackground: normalizeBooleanWithDefault(source.focusShowBackground, true),
+    focusShowName: normalizeBooleanWithDefault(source.focusShowName, false),
   };
 }
 
@@ -282,6 +304,9 @@ function mergeSettings(baseSettings: unknown, partialSettings: unknown): Normali
     },
     playerPositions: partial.playerPositions === undefined ? base.playerPositions : partial.playerPositions,
     selectedSkillsByClass: partial.selectedSkillsByClass === undefined ? base.selectedSkillsByClass : partial.selectedSkillsByClass,
+    focusSelectedSkillsByClass: partial.focusSelectedSkillsByClass === undefined ? base.focusSelectedSkillsByClass : partial.focusSelectedSkillsByClass,
+    focusPanelPositions: partial.focusPanelPositions === undefined ? base.focusPanelPositions : partial.focusPanelPositions,
+    focusPanelVisibility: partial.focusPanelVisibility === undefined ? base.focusPanelVisibility : partial.focusPanelVisibility,
   });
 }
 

@@ -58,8 +58,46 @@ const showPartyToggle = document.getElementById('showPartyToggle') as HTMLInputE
 const showPullToggle = document.getElementById('showPullToggle') as HTMLInputElement | null;
 const showPartyToggleLabel = document.getElementById('showPartyToggleLabel') as HTMLElement | null;
 const showPullToggleLabel = document.getElementById('showPullToggleLabel') as HTMLElement | null;
+const heroPanelsTitle = document.getElementById('heroPanelsTitle') as HTMLElement | null;
+const focusTankToggle = document.getElementById('focusTankToggle') as HTMLInputElement | null;
+const focusHealerToggle = document.getElementById('focusHealerToggle') as HTMLInputElement | null;
+const focusDps1Toggle = document.getElementById('focusDps1Toggle') as HTMLInputElement | null;
+const focusDps2Toggle = document.getElementById('focusDps2Toggle') as HTMLInputElement | null;
+const focusDps3Toggle = document.getElementById('focusDps3Toggle') as HTMLInputElement | null;
+const focusTankToggleLabel = document.getElementById('focusTankToggleLabel') as HTMLElement | null;
+const focusHealerToggleLabel = document.getElementById('focusHealerToggleLabel') as HTMLElement | null;
+const focusDps1ToggleLabel = document.getElementById('focusDps1ToggleLabel') as HTMLElement | null;
+const focusDps2ToggleLabel = document.getElementById('focusDps2ToggleLabel') as HTMLElement | null;
+const focusDps3ToggleLabel = document.getElementById('focusDps3ToggleLabel') as HTMLElement | null;
+const focusShowRelicsToggle = document.getElementById('focusShowRelicsToggle') as HTMLInputElement | null;
+const focusShowBackgroundToggle = document.getElementById('focusShowBackgroundToggle') as HTMLInputElement | null;
+const focusShowNameToggle = document.getElementById('focusShowNameToggle') as HTMLInputElement | null;
+const focusShowRelicsToggleLabel = document.getElementById('focusShowRelicsToggleLabel') as HTMLElement | null;
+const focusShowBackgroundToggleLabel = document.getElementById('focusShowBackgroundToggleLabel') as HTMLElement | null;
+const focusShowNameToggleLabel = document.getElementById('focusShowNameToggleLabel') as HTMLElement | null;
+const focusCardSizeDownBtn = mustElement<HTMLButtonElement>('focusCardSizeDownBtn');
+const focusCardSizeUpBtn = mustElement<HTMLButtonElement>('focusCardSizeUpBtn');
+const focusCardSizeValueEl = mustElement<HTMLElement>('focusCardSizeValue');
+const focusCardSizeLabel = document.getElementById('focusCardSizeLabel') as HTMLElement | null;
+const focusIconsPerRowDownBtn = mustElement<HTMLButtonElement>('focusIconsPerRowDownBtn');
+const focusIconsPerRowUpBtn = mustElement<HTMLButtonElement>('focusIconsPerRowUpBtn');
+const focusIconsPerRowValueEl = mustElement<HTMLElement>('focusIconsPerRowValue');
+const focusIconsPerRowLabel = document.getElementById('focusIconsPerRowLabel') as HTMLElement | null;
+const focusPanelOpacitySlider = mustElement<HTMLInputElement>('focusPanelOpacitySlider');
+const focusPanelOpacityValueEl = mustElement<HTMLElement>('focusPanelOpacityValue');
+const focusPanelOpacityLabel = document.getElementById('focusPanelOpacityLabel') as HTMLElement | null;
 const skillsModalTitle = mustElement<HTMLElement>('skillsModalTitle');
 const skillsModalSubtitle = mustElement<HTMLElement>('skillsModalSubtitle');
+const skillsModeGroupBtn = mustElement<HTMLButtonElement>('skillsModeGroupBtn');
+const skillsModeFocusBtn = mustElement<HTMLButtonElement>('skillsModeFocusBtn');
+
+const focusToggleBindings: Array<{ slotKey: string; toggle: HTMLInputElement | null; label: HTMLElement | null; labelKey: string }> = [
+  { slotKey: 'tank1', toggle: focusTankToggle, label: focusTankToggleLabel, labelKey: 'focusTank' },
+  { slotKey: 'healer1', toggle: focusHealerToggle, label: focusHealerToggleLabel, labelKey: 'focusHealer' },
+  { slotKey: 'dps1', toggle: focusDps1Toggle, label: focusDps1ToggleLabel, labelKey: 'focusDps1' },
+  { slotKey: 'dps2', toggle: focusDps2Toggle, label: focusDps2ToggleLabel, labelKey: 'focusDps2' },
+  { slotKey: 'dps3', toggle: focusDps3Toggle, label: focusDps3ToggleLabel, labelKey: 'focusDps3' },
+];
 const filePathEl = mustElement<HTMLElement>('filePath');
 const watchStatusEl = mustElement<HTMLElement>('watchStatus');
 const hudStatusEl = mustElement<HTMLElement>('hudStatus');
@@ -124,6 +162,7 @@ const {
   makeCardDraggable,
 } = window.OverlayRendererLayout;
 const { createPlayerCardRenderer } = window.OverlayRendererPlayerCards;
+const { createFocusPanelRenderer } = window.OverlayRendererFocusPanels;
 const { renderSkillsModal: renderSkillsModalShared } = window.OverlayRendererSkillsModal;
 
 const settingsController: OverlaySettingsController = createOverlaySettingsController(window.api);
@@ -135,6 +174,14 @@ let cooldownTimer: ReturnType<typeof setInterval> | null = null;
 let hudActive = true;
 let skillCatalog: SkillCatalog = { classes: [] };
 let selectedSkillsByClass: SkillSelectionMap = settingsController.loadSkillSelections();
+let focusSelectedSkillsByClass: SkillSelectionMap = settingsController.loadFocusSkillSelections();
+let focusPanelVisibility: FocusPanelVisibility = settingsController.loadFocusPanelVisibility();
+let focusCardScale = settingsController.loadFocusCardScale();
+let focusIconsPerRow = settingsController.loadFocusIconsPerRow();
+let focusPanelOpacity = settingsController.loadFocusPanelOpacity();
+let focusShowRelics = settingsController.loadFocusShowRelics();
+let focusShowBackground = settingsController.loadFocusShowBackground();
+let focusShowName = settingsController.loadFocusShowName();
 let cardScale = settingsController.loadCardScale();
 let autoHideWithGameWindow = settingsController.loadAutoHideWithGameWindow();
 
@@ -151,6 +198,8 @@ let recentSkillsLayoutDirection = settingsController.loadRecentSkillsLayoutDirec
 let recentSkillsGrowthDirection = settingsController.loadRecentSkillsGrowthDirection();
 let recentSkillsTrackCount = settingsController.loadRecentSkillsTrackCount();
 let playerCardRenderer: PlayerCardRenderer | null = null;
+let focusPanelRenderer: FocusPanelRenderer | null = null;
+let skillsModalMode: 'group' | 'focus' = 'group';
 let settingsModalOpen = false;
 let listeningHotkeyAction: HotkeyAction | null = null;
 
@@ -333,6 +382,16 @@ function savePositions(positions: PlayerPositions): void {
   settingsController.savePositions(positions);
 }
 
+function loadFocusPanelPositions(): PlayerPositions {
+  return settingsController.loadFocusPanelPositions();
+}
+
+function saveFocusPanelPosition(slotKey: string, position: Point): void {
+  const positions = settingsController.loadFocusPanelPositions();
+  positions[slotKey] = position;
+  settingsController.saveFocusPanelPositions(positions);
+}
+
 function loadPullPanelPosition(): Point {
   return settingsController.loadPullPanelPosition();
 }
@@ -382,6 +441,110 @@ function setRecentSkillsVisibility(enabled: boolean): void {
 
 function saveSkillSelections(): void {
   settingsController.saveSkillSelections(selectedSkillsByClass);
+}
+
+function saveFocusSkillSelections(): void {
+  settingsController.saveFocusSkillSelections(focusSelectedSkillsByClass);
+}
+
+function rerenderFocusPanels(): void {
+  focusPanelRenderer?.renderPanels(latestData?.players || []);
+}
+
+function setFocusPanelVisibility(slotKey: string, enabled: boolean): void {
+  focusPanelVisibility = { ...focusPanelVisibility, [slotKey]: !!enabled };
+  settingsController.saveFocusPanelVisibility(focusPanelVisibility);
+  rerenderFocusPanels();
+}
+
+function updateFocusAppearanceUi(): void {
+  focusCardSizeValueEl.textContent = Math.round(focusCardScale * 100) + '%';
+  focusIconsPerRowValueEl.textContent = String(focusIconsPerRow);
+  const percent = Math.round(focusPanelOpacity * 100);
+  focusPanelOpacitySlider.value = String(percent);
+  focusPanelOpacityValueEl.textContent = `${percent}%`;
+  if (focusShowRelicsToggle) focusShowRelicsToggle.checked = !!focusShowRelics;
+  if (focusShowBackgroundToggle) focusShowBackgroundToggle.checked = !!focusShowBackground;
+  if (focusShowNameToggle) focusShowNameToggle.checked = !!focusShowName;
+}
+
+function setFocusCardScale(next: number): void {
+  const normalized = settingsController.normalizeCardScaleValue(next);
+  if (normalized === focusCardScale) return;
+  focusCardScale = normalized;
+  settingsController.saveFocusCardScale(focusCardScale);
+  updateFocusAppearanceUi();
+  rerenderFocusPanels();
+}
+
+function setFocusIconsPerRow(next: unknown): void {
+  const normalized = settingsController.normalizeIconsPerRow(next);
+  if (normalized === focusIconsPerRow) return;
+  focusIconsPerRow = normalized;
+  settingsController.saveFocusIconsPerRow(focusIconsPerRow);
+  updateFocusAppearanceUi();
+  rerenderFocusPanels();
+}
+
+function setFocusPanelOpacity(next: unknown): void {
+  const normalized = settingsController.normalizePanelOpacity(next);
+  if (normalized === focusPanelOpacity) return;
+  focusPanelOpacity = normalized;
+  settingsController.saveFocusPanelOpacity(focusPanelOpacity);
+  updateFocusAppearanceUi();
+  rerenderFocusPanels();
+}
+
+function setFocusShowRelics(enabled: boolean): void {
+  focusShowRelics = !!enabled;
+  settingsController.saveFocusShowRelics(focusShowRelics);
+  updateFocusAppearanceUi();
+  rerenderFocusPanels();
+}
+
+function setFocusShowBackground(enabled: boolean): void {
+  focusShowBackground = !!enabled;
+  settingsController.saveFocusShowBackground(focusShowBackground);
+  updateFocusAppearanceUi();
+  rerenderFocusPanels();
+}
+
+function setFocusShowName(enabled: boolean): void {
+  focusShowName = !!enabled;
+  settingsController.saveFocusShowName(focusShowName);
+  updateFocusAppearanceUi();
+  rerenderFocusPanels();
+}
+
+function updateHeroPanelsUi(): void {
+  if (heroPanelsTitle) heroPanelsTitle.textContent = t('heroPanels');
+  focusToggleBindings.forEach(({ slotKey, toggle, label, labelKey }) => {
+    if (toggle) toggle.checked = focusPanelVisibility[slotKey] === true;
+    if (label) label.textContent = t(labelKey);
+  });
+  if (focusShowRelicsToggleLabel) focusShowRelicsToggleLabel.textContent = t('focusShowRelics');
+  if (focusShowBackgroundToggleLabel) focusShowBackgroundToggleLabel.textContent = t('focusShowBackground');
+  if (focusShowNameToggleLabel) focusShowNameToggleLabel.textContent = t('focusShowName');
+  if (focusCardSizeLabel) focusCardSizeLabel.textContent = t('focusCardSize');
+  if (focusIconsPerRowLabel) focusIconsPerRowLabel.textContent = t('focusSpellsPerRow');
+  if (focusPanelOpacityLabel) focusPanelOpacityLabel.textContent = t('focusPanelOpacity');
+  updateFocusAppearanceUi();
+}
+
+function updateSkillsModeUi(): void {
+  const isFocus = skillsModalMode === 'focus';
+  skillsModeGroupBtn.classList.toggle('active', !isFocus);
+  skillsModeFocusBtn.classList.toggle('active', isFocus);
+  skillsModeGroupBtn.textContent = t('skillsModeGroup');
+  skillsModeFocusBtn.textContent = t('skillsModeFocus');
+  skillsModalSubtitle.textContent = isFocus ? t('focusSkillsSubtitle') : t('chooseAbilities');
+}
+
+function setSkillsModalMode(mode: 'group' | 'focus'): void {
+  if (mode === skillsModalMode) return;
+  skillsModalMode = mode;
+  updateSkillsModeUi();
+  renderSkillsModal();
 }
 
 function setRecentSkillsLimit(value: unknown): void {
@@ -547,18 +710,21 @@ function setHudActiveState(active: boolean, foregroundExe: string | null = null)
 
 function renderPlayers(players: FinalizedState['players'] = []): void {
   playerCardRenderer?.renderPlayers(players);
+  focusPanelRenderer?.renderPanels(players);
 }
 
 function tickCooldowns(): void {
   playerCardRenderer?.tickCooldowns();
+  focusPanelRenderer?.tickCooldowns();
 }
 
 function renderSkillsModal(): void {
+  const isFocus = skillsModalMode === 'focus';
   renderSkillsModalShared({
     latestData: () => latestData,
     renderPlayers,
-    saveSkillSelections,
-    selectedSkillsByClass,
+    saveSkillSelections: isFocus ? saveFocusSkillSelections : saveSkillSelections,
+    selectedSkillsByClass: isFocus ? focusSelectedSkillsByClass : selectedSkillsByClass,
     skillCatalog,
     skillsCatalogEl,
     t,
@@ -665,6 +831,8 @@ function applyTranslations(): void {
   });
   if (!listeningHotkeyAction) setHotkeyStatus();
   updateHotkeyButtons();
+  updateHeroPanelsUi();
+  updateSkillsModeUi();
 }
 
 async function ensureSkillCatalog(): Promise<void> {
@@ -682,6 +850,7 @@ async function openSettingsModal(): Promise<void> {
   updatePanelOpacityUi();
   updateLayoutDirectionUi();
   updateRecentSkillsLayoutUi();
+  updateFocusAppearanceUi();
   settingsModal.classList.remove('hidden');
   settingsModalOpen = true;
   await window.api.setSettingsModalOpen(true);
@@ -700,6 +869,7 @@ async function closeSettingsModal(): Promise<void> {
 
 function openSkillsModal(): void {
   updateCardScaleUi();
+  updateSkillsModeUi();
   void ensureSkillCatalog();
   skillsModal.classList.remove('hidden');
 }
@@ -729,6 +899,26 @@ playerCardRenderer = createPlayerCardRenderer({
   renderPullInfo,
   renderRecentSkillsPanel,
   savePositions,
+  t,
+});
+
+focusPanelRenderer = createFocusPanelRenderer({
+  formatNumber,
+  getFocusCardScale: () => settingsController.normalizeCardScaleValue(focusCardScale),
+  getFocusIconsPerRow: () => focusIconsPerRow,
+  getFocusPanelOpacity: () => focusPanelOpacity,
+  getFocusPanelVisibility: () => focusPanelVisibility,
+  getFocusSelectedSkillsByClass: () => focusSelectedSkillsByClass,
+  getFocusShowBackground: () => focusShowBackground,
+  getFocusShowName: () => focusShowName,
+  getFocusShowRelics: () => focusShowRelics,
+  getLatestData: () => latestData,
+  getOverlayLocked: () => overlayLocked,
+  getPartySlotIndex,
+  getSkillCatalog: () => skillCatalog,
+  loadFocusPanelPositions,
+  playersContainer,
+  saveFocusPanelPosition,
   t,
 });
 
@@ -773,6 +963,30 @@ showPullToggle?.addEventListener('change', (event: Event) => {
 showRecentSkillsToggle?.addEventListener('change', (event: Event) => {
   setRecentSkillsVisibility((event.currentTarget as HTMLInputElement).checked);
 });
+focusToggleBindings.forEach(({ slotKey, toggle }) => {
+  toggle?.addEventListener('change', (event: Event) => {
+    setFocusPanelVisibility(slotKey, (event.currentTarget as HTMLInputElement).checked);
+  });
+});
+focusShowRelicsToggle?.addEventListener('change', (event: Event) => {
+  setFocusShowRelics((event.currentTarget as HTMLInputElement).checked);
+});
+focusShowBackgroundToggle?.addEventListener('change', (event: Event) => {
+  setFocusShowBackground((event.currentTarget as HTMLInputElement).checked);
+});
+focusShowNameToggle?.addEventListener('change', (event: Event) => {
+  setFocusShowName((event.currentTarget as HTMLInputElement).checked);
+});
+focusCardSizeDownBtn.addEventListener('click', () => setFocusCardScale(focusCardScale - CARD_SCALE_STEP));
+focusCardSizeUpBtn.addEventListener('click', () => setFocusCardScale(focusCardScale + CARD_SCALE_STEP));
+focusIconsPerRowDownBtn.addEventListener('click', () => setFocusIconsPerRow(focusIconsPerRow - 1));
+focusIconsPerRowUpBtn.addEventListener('click', () => setFocusIconsPerRow(focusIconsPerRow + 1));
+focusPanelOpacitySlider.addEventListener('input', (event: Event) => {
+  const value = Number((event.currentTarget as HTMLInputElement).value || Math.round(DEFAULT_PANEL_OPACITY * 100));
+  setFocusPanelOpacity(value / 100);
+});
+skillsModeGroupBtn.addEventListener('click', () => setSkillsModalMode('group'));
+skillsModeFocusBtn.addEventListener('click', () => setSkillsModalMode('focus'));
 recentSkillsLimitInput.addEventListener('change', (event: Event) => {
   setRecentSkillsLimit((event.currentTarget as HTMLInputElement).value);
 });
@@ -856,6 +1070,7 @@ window.api.onLogData((payload) => {
     latestData = null;
     playersContainer.innerHTML = `<div class="panel player-card interactive floating-card" style="left:16px;top:64px;">${escapeHtml(t('errorPrefix'))}: ${escapeHtml(payload?.error || 'unknown')}</div>`;
     cardMap.clear();
+    focusPanelRenderer?.clear();
     renderRecentSkillsPanel([]);
     updatePullPanelVisibility();
     updateRecentSkillsPanelVisibility();

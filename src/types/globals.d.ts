@@ -25,6 +25,8 @@ declare interface Window {
   OverlayRendererSettings: import('./overlay').RendererSettingsApi;
   OverlayRendererLayout: import('./overlay').RendererLayoutApi;
   OverlayRendererPlayerCards: import('./overlay').RendererPlayerCardsApi;
+  OverlayRendererCardContent: import('./overlay').RendererCardContentApi;
+  OverlayRendererFocusPanels: import('./overlay').RendererFocusPanelsApi;
   OverlayRendererSkillsModal: import('./overlay').RendererSkillsModalApi;
 }
 
@@ -35,6 +37,7 @@ type Point = import('./overlay').Point;
 type HotkeyAction = import('./overlay').HotkeyAction;
 type PlayerPositions = import('./overlay').PlayerPositions;
 type SkillSelectionMap = import('./overlay').SkillSelectionMap;
+type FocusPanelVisibility = import('./overlay').FocusPanelVisibility;
 type OverlayVisibilitySettings = import('./overlay').OverlayVisibilitySettings;
 type OverlayPanelPositions = import('./overlay').OverlayPanelPositions;
 type OverlayHotkeys = import('./overlay').OverlayHotkeys;
@@ -98,5 +101,10 @@ type RendererLayoutApi = import('./overlay').RendererLayoutApi;
 type PlayerCardRenderer = import('./overlay').PlayerCardRenderer;
 type PlayerCardRendererDeps = import('./overlay').PlayerCardRendererDeps;
 type RendererPlayerCardsApi = import('./overlay').RendererPlayerCardsApi;
+type UpdateCardBodyOpts = import('./overlay').UpdateCardBodyOpts;
+type RendererCardContentApi = import('./overlay').RendererCardContentApi;
+type FocusPanelRenderer = import('./overlay').FocusPanelRenderer;
+type FocusPanelRendererDeps = import('./overlay').FocusPanelRendererDeps;
+type RendererFocusPanelsApi = import('./overlay').RendererFocusPanelsApi;
 type RenderSkillsModalArgs = import('./overlay').RenderSkillsModalArgs;
 type RendererSkillsModalApi = import('./overlay').RendererSkillsModalApi;

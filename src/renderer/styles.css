@@ -172,6 +172,35 @@ button:hover {
   box-sizing: border-box;
 }
 
+/* Independent per-role hero panels: free-floating, absolutely positioned. */
+.focus-panel {
+  position: absolute;
+  pointer-events: auto;
+  transform-origin: top left;
+}
+
+/* The name header is hidden unless "Show hero name" is on. */
+.focus-panel .player-header {
+  display: none;
+}
+
+.focus-panel.focus-show-name .player-header {
+  display: block;
+}
+
+/* "Hide panel background" strips the panel chrome to leave just the icons; the
+   name lives in the background layer, so it disappears together with it. */
+.focus-panel.focus-no-bg {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.focus-panel.focus-no-bg .player-header {
+  display: none;
+}
+
 .player-header {
   margin-bottom: calc(8px * var(--card-scale));
 }
@@ -313,6 +342,34 @@ button:hover {
   overflow: auto;
   max-height: calc(100vh - 150px);
   padding-right: 6px;
+}
+
+.skills-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.skills-mode-switch button {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.skills-mode-switch button.active {
+  background: rgba(70, 235, 255, 0.18);
+  color: #46ebff;
+  opacity: 1;
 }
 
 .skill-class-group + .skill-class-group {
@@ -523,7 +580,9 @@ button:hover {
   color: #fff;
 }
 
-#overlay-root.party-hidden #playersContainer,
+/* "Show party" only governs the grouped party panel; the independent per-role
+   focus panels live in the same container but are controlled by their own toggles. */
+#overlay-root.party-hidden #playersContainer > .party-group,
 #overlay-root.pull-hidden #pullInfo,
 #overlay-root.recent-skills-hidden #recentSkillsPanel {
   display: none;
